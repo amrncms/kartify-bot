@@ -1,0 +1,3 @@
+# 2) file جديد اسمه requirements.txt في نفس الفولدر:
+anthropic
+streamlit

@@ -1,0 +1,5 @@
+# 3) file جديد اسمه .gitignore في نفس الفولدر:
+.venv/
+__pycache__/
+orders.db
+.streamlit/secrets.toml
