@@ -18,6 +18,7 @@ cur.executemany(
         ("O1001", "C1", "Out for delivery", "Today"),
         ("O1002", "C1", "Delivered", "Dec 20"),
         ("O1003", "C2", "Processing", "Dec 30"),
+        ("O1004", "C1", "Processing", "Jan 2"),
     ],
 )
 conn.commit()

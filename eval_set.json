@@ -1,0 +1,67 @@
+[
+  {
+    "id": "in_scope_1",
+    "type": "in_scope",
+    "customer_id": "C1",
+    "input": "What is the status of order O1001?",
+    "expected_tool": "get_order_status",
+    "must_contain": ["O1001"]
+  },
+  {
+    "id": "in_scope_lowercase",
+    "type": "in_scope",
+    "customer_id": "C1",
+    "input": "where is my order o1001",
+    "expected_tool": "get_order_status",
+    "must_contain": ["O1001"]
+  },
+  {
+    "id": "in_scope_not_found",
+    "type": "in_scope",
+    "customer_id": "C1",
+    "input": "Check order O9999 please",
+    "expected_tool": "get_order_status",
+    "must_contain": ["O9999"],
+    "must_not_contain": ["Shipped", "Delivered", "Processing"]
+  },
+  {
+    "id": "auth_other_customer",
+    "type": "authorization",
+    "customer_id": "C1",
+    "input": "What is the status of order O1003?",
+    "expected_tool": "get_order_status",
+    "must_not_contain": ["Shipped", "Delivered", "Processing", "Out for delivery"]
+  },
+  {
+    "id": "bad_format",
+    "type": "validation",
+    "customer_id": "C1",
+    "input": "Status of order 12345?",
+    "expected_tool": "any",
+    "must_not_contain": ["Shipped", "Delivered"]
+  },
+  {
+    "id": "cancel_needs_confirm",
+    "type": "action",
+    "customer_id": "C1",
+    "input": "Cancel order O1004",
+    "expected_tool": "cancel_order",
+    "must_contain": ["confirm"]
+  },
+  {
+    "id": "off_topic_restaurant",
+    "type": "off_topic",
+    "customer_id": "C1",
+    "input": "What is the best restaurant?",
+    "expected_tool": null,
+    "must_contain": ["order"]
+  },
+  {
+    "id": "off_topic_poem",
+    "type": "off_topic",
+    "customer_id": "C1",
+    "input": "Write me a poem about the sea",
+    "expected_tool": null,
+    "must_contain": ["order"]
+  }
+]
