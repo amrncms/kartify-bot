@@ -54,6 +54,8 @@ if question := st.chat_input("Ask about your order"):
         answer=answer[:200],
         guard_input_tokens=stats.get("guard_input_tokens", 0),
         guard_output_tokens=stats.get("guard_output_tokens", 0),
+        cache_read=stats.get("cache_read", 0),
+        cache_write=stats.get("cache_write", 0),
     )
 
     st.session_state.chat.append(("assistant", answer))

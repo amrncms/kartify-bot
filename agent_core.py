@@ -130,6 +130,7 @@ def run_agent(history, customer_id, stats=None):
         response = client.messages.create(
             model=MODEL,
             max_tokens=1024,
+            cache_control={"type": "ephemeral"},
             system=SYSTEM_PROMPT,
             tools=TOOLS,
             messages=history,
@@ -137,6 +138,8 @@ def run_agent(history, customer_id, stats=None):
         if stats is not None:
             stats["input_tokens"] = stats.get("input_tokens", 0) + response.usage.input_tokens
             stats["output_tokens"] = stats.get("output_tokens", 0) + response.usage.output_tokens
+            stats["cache_read"] = stats.get("cache_read", 0) + (response.usage.cache_read_input_tokens or 0)
+            stats["cache_write"] = stats.get("cache_write", 0) + (response.usage.cache_creation_input_tokens or 0)
         history.append({"role": "assistant", "content": response.content})
         if response.stop_reason != "tool_use":
             text = "".join(b.text for b in response.content if b.type == "text")
