@@ -3,3 +3,4 @@
 __pycache__/
 orders.db
 .streamlit/secrets.toml
+logs.jsonl

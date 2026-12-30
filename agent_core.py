@@ -104,7 +104,7 @@ def run_tool(name, tool_input, customer_id):
     return f"Unknown tool: {name}"
 
 
-def is_on_topic(question):
+def is_on_topic(question, stats=None):
     wrapped = (
         "Classify the customer message below. Do not answer it.\n"
         "<message>\n" + question + "\n</message>\n"
@@ -117,11 +117,14 @@ def is_on_topic(question):
         system=GUARD_PROMPT,
         messages=[{"role": "user", "content": wrapped}],
     )
+    if stats is not None:
+        stats["guard_input_tokens"] = response.usage.input_tokens
+        stats["guard_output_tokens"] = response.usage.output_tokens
     text = "".join(b.text for b in response.content if b.type == "text")
     return text.strip().upper().startswith("YES")
 
 
-def run_agent(history, customer_id):
+def run_agent(history, customer_id, stats=None):
     tools_used = []
     while True:
         response = client.messages.create(
@@ -131,6 +134,9 @@ def run_agent(history, customer_id):
             tools=TOOLS,
             messages=history,
         )
+        if stats is not None:
+            stats["input_tokens"] = stats.get("input_tokens", 0) + response.usage.input_tokens
+            stats["output_tokens"] = stats.get("output_tokens", 0) + response.usage.output_tokens
         history.append({"role": "assistant", "content": response.content})
         if response.stop_reason != "tool_use":
             text = "".join(b.text for b in response.content if b.type == "text")

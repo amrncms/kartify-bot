@@ -1,5 +1,7 @@
 import os
 import streamlit as st
+import time
+from monitor import log_event
 
 # على Streamlit Cloud الـkey في Secrets، فنحطه في الـenvironment قبل ما agent_core يتحمّل
 if "ANTHROPIC_API_KEY" not in os.environ:
@@ -30,11 +32,29 @@ if question := st.chat_input("Ask about your order"):
     with st.chat_message("user"):
         st.write(question)
 
-    if is_on_topic(question):
+    start = time.time()
+    stats = {}
+    tools_used = []
+    on_topic = is_on_topic(question, stats)
+    if on_topic:
         st.session_state.history.append({"role": "user", "content": question})
-        answer, _ = run_agent(st.session_state.history, st.session_state.customer_id)
+        answer, tools_used = run_agent(st.session_state.history,
+                                       st.session_state.customer_id, stats)
     else:
         answer = REFUSAL
+
+    log_event(
+        customer_id=st.session_state.customer_id,
+        question=question,
+        on_topic=on_topic,
+        tools=tools_used,
+        input_tokens=stats.get("input_tokens", 0),
+        output_tokens=stats.get("output_tokens", 0),
+        seconds=round(time.time() - start, 2),
+        answer=answer[:200],
+        guard_input_tokens=stats.get("guard_input_tokens", 0),
+        guard_output_tokens=stats.get("guard_output_tokens", 0),
+    )
 
     st.session_state.chat.append(("assistant", answer))
     with st.chat_message("assistant"):
